@@ -1,0 +1,404 @@
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  color: var(--text);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: 0 20px 90px #101b3833;
+  width: min(916px, 94vw);
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  border-radius: 20px;
+}
+dialog[open] {
+  animation: pop 0.2s ease both;
+}
+dialog.compact {
+  width: min(538px, 94vw);
+}
+dialog::backdrop {
+  background: rgb(17 26 51 / 0.36);
+  backdrop-filter: blur(5px);
+}
+[data-theme='dark'] dialog::backdrop {
+  background: rgb(4 9 21 / 0.62);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.993);
+  }
+}
+.modal-inner {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: inherit;
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+.modal-head p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+.modal-head .close {
+  color: var(--secondary);
+  background: var(--soft);
+}
+.modal-head .close:hover {
+  background: var(--border);
+}
+.modal-head .favorite {
+  margin-right: -6px;
+}
+.modal-head .favorite svg {
+  width: 20px;
+  height: 20px;
+}
+.tool-body {
+  padding: 26px 28px 30px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  min-height: 0;
+  line-height: 1.6;
+  color: var(--text);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+:is(.grid2, .row, .stack) > * {
+  min-width: 0;
+}
+.panel {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.muted {
+  font-size: 13px;
+  color: var(--muted);
+}
+.error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: 14px;
+}
+.tool-body :where(h3) {
+  font-size: 15px;
+}
+.tool-body :where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: 7px;
+  min-height: 38px;
+  border-radius: 9px;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 7px 14px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--secondary);
+}
+.tool-body :where(button:not(:disabled):hover) {
+  background: var(--soft);
+  border-color: var(--faint);
+}
+.tool-body button.primary {
+  color: white;
+  background: #3269f6;
+  border-color: transparent;
+}
+.tool-body button.primary:hover:not(:disabled) {
+  background: #2459df;
+}
+.tool-body button.ghost {
+  border-color: transparent;
+  background: none;
+}
+.tool-body button.ghost:hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--primary);
+}
+.tool-body button.danger {
+  color: var(--danger);
+}
+.tool-body :where(label) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.tool-body :where(label.check) {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 8px;
+}
+.tool-body
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select) {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--faint));
+  padding: 9px 12px;
+  color: var(--text);
+  line-height: 1.5;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.tool-body :where(input, textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.tool-body :where(input[type='range']) {
+  width: 100%;
+  padding: 0;
+  margin: 5px 0;
+}
+.tool-body :where(input[type='color']) {
+  cursor: pointer;
+  padding: 3px;
+  height: 40px;
+  width: 54px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.tool-body :where(input[type='checkbox'], input[type='radio']) {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tool-body :where(input[type='checkbox'], input[type='radio'], input[type='range'], select, summary) {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.tool-body :where(input, textarea, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.tool-body :where(textarea) {
+  resize: vertical;
+  min-height: 92px;
+}
+.tool-body :where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.82;
+}
+.tool-body button.dropzone {
+  width: 100%;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 42%, var(--border));
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--tint) 45%, var(--surface));
+  padding: 38px 15px;
+  min-height: 206px;
+  flex-direction: column;
+  text-align: center;
+  gap: 8px;
+}
+.tool-body button.dropzone:hover,
+.tool-body button.dropzone.dragging {
+  border-color: var(--primary);
+  background: var(--tint);
+}
+.dropzone strong {
+  font-size: 15px;
+  color: var(--text);
+}
+.dropzone > span {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px #306df320;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  margin-bottom: 9px;
+}
+.dropzone > * {
+  pointer-events: none;
+}
+.loading {
+  min-height: 190px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.loading svg {
+  animation: spin 0.85s linear infinite;
+  color: var(--primary);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.notice {
+  position: fixed;
+  bottom: 38px;
+  left: 50%;
+  translate: -50%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #222c43;
+  color: #fff;
+  font-size: 14px;
+  padding: 11px 19px;
+  max-width: 88vw;
+  border: 1px solid #ffffff23;
+  width: max-content;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #19264420;
+  animation: pop 0.15s ease;
+}
+.notice.success svg {
+  color: #70eac2;
+}
+.notice.error svg {
+  color: #fea6ae;
+}
+.prefs {
+  gap: 22px;
+}
+.prefs .panel {
+  gap: 10px;
+}
+.prefs .panel h3 {
+  color: var(--primary);
+}
+.prefs .panel p {
+  line-height: 1.8;
+  color: var(--secondary);
+}
+.prefs button.chosen {
+  color: var(--primary);
+  background: var(--tint);
+  border-color: var(--primary);
+}
+.prefs .pref-switch {
+  padding: 0;
+  min-height: 22px;
+  border: none;
+}
+@media (max-width: 670px) {
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modal-head {
+    padding: 16px;
+    gap: 10px;
+  }
+  .modal-head h2 {
+    font-size: 16px;
+  }
+  .modal-head p {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .tool-body {
+    padding: 18px 16px 24px;
+  }
+  .panel {
+    padding: 13px;
+  }
+  .tool-body :where(button) {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .prefs .row > button.grow {
+    flex-basis: 96px;
+  }
+}
+@media (max-width: 520px) {
+  dialog:not(.compact) {
+    margin: auto 0 0;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+  dialog:not(.compact) .modal-inner {
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  dialog:not(.compact) .tool-body {
+    padding-bottom: max(26px, env(safe-area-inset-bottom));
+  }
+  .modal-head .favorite {
+    margin-right: 0;
+  }
+  .modal-head .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .modal-head h2 {
+    line-height: 1.4;
+  }
+  .notice {
+    bottom: 22px;
+  }
+  .prefs .row {
+    gap: 6px;
+  }
+  .prefs .row > button.grow {
+    flex-basis: 76px;
+    padding: 7px 3px;
+    gap: 3px;
+  }
+  .prefs .chosen svg:last-child {
+    display: none;
+  }
+}

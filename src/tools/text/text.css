@@ -1,0 +1,234 @@
+.txt-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.txt-stats .panel {
+  min-width: 0;
+  padding: 12px 16px;
+}
+.txt-stats strong {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.txt-stats .panel:first-child {
+  background: var(--tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+}
+.txt-pair label,
+.txt-source,
+.txt-preview {
+  min-width: 0;
+  grid-template-rows: auto 1fr;
+}
+.tool-body .txt-pair textarea[readonly] {
+  background: var(--soft);
+}
+.tool-body .txt-options {
+  gap: 8px;
+}
+.tool-body .txt-options button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--border));
+}
+.txt-rules {
+  display: grid;
+  gap: 8px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 3px;
+  margin: -3px;
+}
+.txt-rule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 34px;
+  align-items: center;
+  gap: 10px;
+}
+.tool-body .txt-rule textarea {
+  min-height: 42px;
+  height: 42px;
+  resize: vertical;
+  min-width: 0;
+  line-height: 1.4;
+  padding: 10px;
+}
+.tool-body .txt-rule button {
+  padding: 0;
+  width: 34px;
+}
+.txt-source,
+.txt-preview {
+  display: grid;
+  gap: 8px;
+}
+.txt-toolbar,
+.txt-preview > span {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+.tool-body .txt-toolbar button.ghost {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+}
+.tool-body .txt-hint {
+  min-width: min(100%, 180px);
+}
+.tool-body .txt-editor textarea,
+.txt-document {
+  height: clamp(260px, 45vh, 470px);
+  resize: vertical;
+  overflow: auto;
+}
+.txt-document {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--text);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  min-width: 0;
+}
+.tool-body .txt-document :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, hr) {
+  margin: 0 0 0.75em;
+}
+.tool-body .txt-document h1 {
+  font-size: 1.7em;
+}
+.tool-body .txt-document h2 {
+  font-size: 1.42em;
+}
+.tool-body .txt-document h3 {
+  font-size: 1.2em;
+}
+.txt-document :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.txt-document a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.txt-document :is(pre, code) {
+  background: var(--soft);
+  border-radius: 6px;
+  padding: 0.14em 0.3em;
+}
+.txt-document pre {
+  padding: 12px;
+  overflow: auto;
+}
+.txt-document table {
+  border-collapse: collapse;
+}
+.txt-document th {
+  background: var(--soft);
+}
+.txt-document :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+}
+.txt-document blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--primary);
+  color: var(--muted);
+}
+.txt-added {
+  color: var(--success);
+}
+.txt-removed {
+  color: var(--danger);
+}
+.txt-diff {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.txt-diff-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 13px;
+}
+.txt-diff-row + .txt-diff-row {
+  border-top: 1px solid var(--border);
+}
+.txt-diff-row > div {
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  line-height: 1.6;
+  min-width: 0;
+}
+.txt-diff-row > div + div {
+  border-left: 1px solid var(--border);
+}
+.txt-diff-row span {
+  color: var(--muted);
+  font-size: 12px;
+  width: 2em;
+  flex-shrink: 0;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.txt-diff-row code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.txt-diff-row:is([data-kind='changed'], [data-kind='removed']) > div:first-child {
+  --highlight: var(--danger);
+}
+.txt-diff-row:is([data-kind='changed'], [data-kind='new']) > div:last-child {
+  --highlight: var(--success);
+}
+.txt-diff-row > div {
+  background: color-mix(in srgb, var(--highlight, transparent) 9%, transparent);
+}
+.txt-diff-row mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--highlight) 25%, transparent);
+}
+@media (max-width: 600px) {
+  .tool-body .txt-caption,
+  .tool-body .txt-hint {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .tool-body .txt-caption:empty {
+    display: none;
+  }
+  .txt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .txt-stats .panel {
+    padding: 9px 12px;
+  }
+  .txt-stats strong {
+    font-size: 19px;
+  }
+  .tool-body .txt-editor textarea,
+  .txt-document {
+    height: 220px;
+  }
+  .tool-body .txt-pair textarea {
+    height: 152px;
+  }
+  .txt-rule {
+    gap: 5px;
+  }
+  .txt-diff-row > div {
+    gap: 5px;
+    padding: 4px;
+  }
+  .txt-diff-row span {
+    width: auto;
+  }
+}
