@@ -22,7 +22,7 @@ export async function registerOffline() {
   if (!('serviceWorker' in navigator)) return
   publish('installing')
   try {
-    const registration = await navigator.serviceWorker.register('/sw.js')
+    const registration = await navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js')
     const first = registration.installing
     if (first) {
       first.addEventListener('statechange', () => {

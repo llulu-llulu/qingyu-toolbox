@@ -1,4 +1,10 @@
 import {
+  ScanQrCode,
+  GalleryVerticalEnd,
+  PanelsTopLeft,
+  Globe2,
+  Table2,
+  FileCode2,
   Braces,
   Images,
   Files,
@@ -76,6 +82,63 @@ function entry(
 ): Entry {
   return { group, id, name, desc, color, icon, keys }
 }
+const additions = [
+  entry(
+    'image',
+    'image-stitch',
+    '图片拼接',
+    '横向或纵向拼接多张图片',
+    'green',
+    GalleryVerticalEnd,
+    '合成长图 拼图 合并 拼贴 image stitch collage',
+  ),
+  entry(
+    'design',
+    'qr-scan',
+    '二维码识别',
+    '从图片或截图中读取二维码',
+    'purple',
+    ScanQrCode,
+    '解码 扫码 识图 解析 qr code scan read decode',
+  ),
+  entry(
+    'files',
+    'pdf-organize',
+    'PDF 页面整理',
+    '重排、移除或旋转页面',
+    'red',
+    PanelsTopLeft,
+    '页面顺序 调序 删除页 重排 排序 pdf organize reorder',
+  ),
+  entry(
+    'daily',
+    'world-clock',
+    '世界时钟',
+    '查看当地时间和跨时区时差',
+    'blue',
+    Globe2,
+    '时间换算 世界时间 会议 国际 城市 夏令时 时区 时差 UTC timezone world clock',
+  ),
+  entry(
+    'text',
+    'table-md',
+    '表格转 Markdown',
+    '粘贴表格生成 Markdown',
+    'teal',
+    Table2,
+    'TSV Excel CSV md 表格转换 table',
+  ),
+  entry(
+    'dev',
+    'yaml-json',
+    'YAML 与 JSON 互转',
+    '转换配置文件并校验语法',
+    'indigo',
+    FileCode2,
+    'YML YAML JSON 配置 转换 config',
+  ),
+]
+
 export const catalog = [
   entry(
     'dev',
@@ -141,6 +204,7 @@ export const catalog = [
     KeyRound,
     '安全 口令 随机数 password generator mima',
   ),
+  ...additions,
   entry(
     'dev',
     'base64',
@@ -356,7 +420,7 @@ export const catalog = [
 ].map((tool) => {
   const group = groups.find((item) => item.id === tool.group)!
   const View = lazy(async () => ({ default: (await group.load()).tools[tool.id] }))
-  return { ...tool, View, category: group.label }
+  return { ...tool, View, category: group.label, added: additions.includes(tool) }
 })
 export type Tool = (typeof catalog)[number]
 export const toolById = new Map(catalog.map((t) => [t.id, t]))

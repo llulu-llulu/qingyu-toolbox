@@ -16,6 +16,7 @@ import './text.css'
 
 const Markdown = lazy(() => import('./Markdown'))
 const Diff = lazy(() => import('./Diff'))
+const TableMarkdown = lazy(() => import('./TableMarkdown'))
 
 function EditorPair({
   source,
@@ -313,6 +314,11 @@ function Replace() {
 }
 
 export const tools: Record<string, ComponentType> = {
+  'table-md': () => (
+    <Suspense fallback={<p className="muted">正在加载表格工具…</p>}>
+      <TableMarkdown />
+    </Suspense>
+  ),
   markdown: () => (
     <Suspense fallback={<p className="muted">正在加载编辑器…</p>}>
       <Markdown />

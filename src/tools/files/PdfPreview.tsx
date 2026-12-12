@@ -72,27 +72,31 @@ export function PdfPreview({ file, pages, angle }: { file: File; pages: number[]
           aria-label={'预览第 ' + (index + 1) + ' 页'}
         />
       </div>
-      <div className="row">
-        <button
-          className="ghost"
-          aria-label="上一页"
-          disabled={!current}
-          onClick={() => setPosition(current - 1)}
-        >
-          <ChevronLeft size={17} />
-        </button>
-        <span className="muted">
-          原文第 {index + 1} 页 · {current + 1} / {pages.length}
-        </span>
-        <button
-          className="ghost"
-          aria-label="下一页"
-          disabled={current === pages.length - 1}
-          onClick={() => setPosition(current + 1)}
-        >
-          <ChevronRight size={17} />
-        </button>
-      </div>
+      {pages.length === 1 ? (
+        <span className="muted">原文第 {index + 1} 页</span>
+      ) : (
+        <div className="row">
+          <button
+            className="ghost"
+            aria-label="上一页"
+            disabled={!current}
+            onClick={() => setPosition(current - 1)}
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <span className="muted">
+            原文第 {index + 1} 页 · {current + 1} / {pages.length}
+          </span>
+          <button
+            className="ghost"
+            aria-label="下一页"
+            disabled={current === pages.length - 1}
+            onClick={() => setPosition(current + 1)}
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

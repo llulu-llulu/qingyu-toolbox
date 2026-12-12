@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Download, ImagePlus, X } from 'lucide-react'
-import { download, DropZone } from '../../ui'
+import { download, DropZone, useImagePaste } from '../../ui'
 
 export const formats = { webp: 'WebP', jpeg: 'JPEG', png: 'PNG' }
 export type Format = keyof typeof formats
@@ -148,6 +148,7 @@ export function Picker({
   multiple?: boolean
   label: string
 }) {
+  useImagePaste(!!multiple, true, onFiles)
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>

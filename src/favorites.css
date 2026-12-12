@@ -1,0 +1,69 @@
+.favorite-manager {
+  gap: 13px;
+}
+.favorite-manager ol {
+  padding: 0;
+  margin: 0;
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.favorite-manager li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 2px;
+  cursor: grab;
+  border-bottom: 1px solid var(--border);
+}
+.favorite-manager li.is-target {
+  background: var(--tint);
+}
+.favorite-manager .tool-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  margin-right: 6px;
+}
+.favorite-manager .tool-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.favorite-manager .handle {
+  color: var(--faint);
+}
+.favorite-manager li strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.favorite-manager li button.ghost {
+  color: var(--muted);
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+}
+.favorite-manager li button.ghost:disabled {
+  opacity: 0.3;
+}
+@media (max-width: 480px) {
+  .favorite-manager .handle {
+    display: none;
+  }
+  .favorite-manager li {
+    cursor: auto;
+    gap: 1px;
+  }
+  .favorite-manager li strong {
+    font-size: 13px;
+  }
+  .favorite-manager li button.ghost {
+    min-height: 35px;
+    width: 30px;
+  }
+}
+@media (max-width: 355px) {
+  .favorite-manager li .tool-icon {
+    display: none;
+  }
+}

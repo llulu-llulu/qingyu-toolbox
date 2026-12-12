@@ -1,0 +1,46 @@
+.im-stitch-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 220px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.im-stitch-tile {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) repeat(3, auto);
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+}
+.im-stitch-tile + .im-stitch-tile {
+  border-top: 1px solid var(--border);
+}
+.im-stitch-tile strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.im-stitch-tile img {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  background: var(--soft);
+  object-fit: contain;
+}
+.im-stitch-tile button.ghost {
+  width: 36px;
+  padding: 0;
+}
+.im-stitch-gap {
+  flex: 1 1 180px;
+}
+.im-stitch-preview {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 10px #17254120;
+}
+.im-stitch-preview img {
+  position: absolute;
+}

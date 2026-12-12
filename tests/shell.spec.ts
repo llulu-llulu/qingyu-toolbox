@@ -3,16 +3,16 @@ import { PDFDocument } from 'pdf-lib'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
-test('工具目录无重复项，类别共 36 个工具，快捷键搜索后可返回之前的类别', async ({ page }) => {
+test('工具目录无重复项，类别共 42 个工具，快捷键搜索后可返回之前的类别', async ({ page }) => {
   await page.goto('/')
   const cards = page.locator('.launch')
-  await expect(cards).toHaveCount(36)
+  await expect(cards).toHaveCount(42)
   const all = await cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')))
-  expect(new Set(all).size).toBe(36)
+  expect(new Set(all).size).toBe(42)
   const byGroup = []
   for (const name of ['开发工具', '图片工具', '文件工具', '文本工具', '设计工具', '日常工具']) {
     await button(page, name).click()
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(7)
     byGroup.push(
       ...(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')))),
     )
@@ -30,7 +30,7 @@ test('工具目录无重复项，类别共 36 个工具，快捷键搜索后可�
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button(page, '清除搜索').click()
-  await expect(cards).toHaveCount(6)
+  await expect(cards).toHaveCount(7)
   await expect(button(page, '日常工具')).toHaveAttribute('aria-current', 'page')
 })
 
@@ -79,14 +79,14 @@ test('小屏导航栏不占正文宽度，菜单可以跳转到指定分类', as
   await page.setViewportSize({ width: 375, height: 760 })
   await button(page, '打开导航').click()
   await button(page, '设计工具').click()
-  await expect(page.locator('.launch')).toHaveCount(6)
+  await expect(page.locator('.launch')).toHaveCount(7)
   await button(page, '二维码生成').click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await button(page, '关闭').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('36 项工具均能在窄屏加载，不存在横向溢出', async ({ page }) => {
+test('42 项工具均能在窄屏加载，不存在横向溢出', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 320, height: 700 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -116,7 +116,7 @@ test.describe('生产构建离线验证', () => {
     })
     await context.setOffline(true)
     await page.reload()
-    await expect(page.locator('.launch')).toHaveCount(36)
+    await expect(page.locator('.launch')).toHaveCount(42)
     await button(page, '正则表达式').click()
     await page.getByRole('textbox', { name: '正则表达式' }).fill('a+')
     await page.getByLabel('测试文本').fill('abc aa')

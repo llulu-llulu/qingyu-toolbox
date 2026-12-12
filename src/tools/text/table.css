@@ -1,0 +1,65 @@
+.txt-table-controls label.check {
+  white-space: nowrap;
+}
+.txt-table-controls label.check select {
+  width: auto;
+}
+.txt-table-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.txt-table-scroll {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-height: 310px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.txt-table-scroll table {
+  min-width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+}
+.txt-table-scroll th,
+.txt-table-scroll td {
+  padding: 8px 12px;
+  min-width: 128px;
+  max-width: 340px;
+  vertical-align: top;
+}
+.txt-table-scroll th {
+  background: var(--soft);
+  position: sticky;
+  top: 0;
+}
+.txt-table-scroll th span,
+.txt-table-scroll td span {
+  display: block;
+  min-height: 1.6em;
+  max-height: 6.4em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.txt-table-scroll td {
+  border-top: 1px solid var(--border);
+}
+.txt-table-scroll :is(td, th) + :is(td, th) {
+  border-left: 1px solid var(--border);
+}
+.txt-table-scroll th select {
+  width: 100%;
+  margin-top: 5px;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .txt-table-controls label:first-child {
+    flex-basis: 100%;
+  }
+  .txt-table-controls label:first-child select {
+    flex: 1;
+  }
+}

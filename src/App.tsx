@@ -1,4 +1,12 @@
-import { useState, useEffect, useRef, useLayoutEffect, Suspense, useSyncExternalStore } from 'react'
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useState,
+  useEffect,
+  useRef,
+  useLayoutEffect,
+  Suspense,
+  useSyncExternalStore,
+} from 'react'
 import {
   Star,
   Clock3,
@@ -22,13 +30,17 @@ import {
   ArrowUp,
   PanelLeftClose,
   PanelLeftOpen,
+  Link2,
+  ListOrdered,
 } from 'lucide-react'
 import { catalog, groups, toolById, type Tool, type Section } from './catalog'
 import { useOfflineState } from './offline'
 import { useChoice, useFlag, useList } from './storage'
 import { ToolIcon } from './Icon'
 import { Modal, ToolBoundary } from './Modal'
-import { toast, Toaster } from './ui'
+import { copyText, toast, Toaster } from './ui'
+import { FavoriteManager } from './FavoriteManager'
+import { filterTools, sortOptions } from './search'
 
 const sections = [
   { id: 'all', label: '全部工具', icon: LayoutGrid },
@@ -36,7 +48,6 @@ const sections = [
   { id: 'recent', label: '最近使用', icon: Clock3 },
   ...groups,
 ] as const
-const sortOptions = ['默认排序', '名称排序', '最近使用'] as const
 const themes = ['system', 'light', 'dark'] as const
 const isMac = /mac|iPhone|iPad/i.test(navigator.platform)
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
@@ -49,8 +60,10 @@ function route() {
   const [, tab, slug] = location.hash.split('/')
   const tool = tab === 'tool' ? toolById.get(slug) : undefined
   const section =
-    sections.find((s) => s.id === (tool || tab === 'settings' ? history.state?.parent : tab)) ?? sections[0]
-  return { tool, section, settings: tab === 'settings' }
+    sections.find(
+      (s) => s.id === (tool || tab === 'settings' || tab === 'manage' ? history.state?.parent : tab),
+    ) ?? sections[0]
+  return { tool, section, settings: tab === 'settings', managing: tab === 'manage' }
 }
 
 function Favorite({ tool, active, toggle }: { tool: Tool; active: boolean; toggle: () => void }) {
@@ -94,33 +107,9 @@ function Launcher({
   )
 }
 
-const normalize = (s: string) =>
-  s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\s-]+/g, '')
-function filterTools(query: string, section: Section, favorites: string[], recent: string[], sort: string) {
-  const terms = query.trim().split(/\s+/).map(normalize)
-  let tools = catalog.slice()
-  if (query.trim()) {
-    tools = tools.filter((tool) => {
-      const pool = normalize([tool.name, tool.desc, tool.keys, tool.id, tool.category].join(' '))
-      return terms.every((t) => pool.includes(t))
-    })
-  } else if (section === 'favorite' || section === 'recent') {
-    tools = (section === 'recent' ? recent : favorites).map((id) => toolById.get(id)!).filter(Boolean)
-  } else if (section !== 'all') {
-    tools = tools.filter((t) => t.group === section)
-  }
-  if (sort === sortOptions[1]) tools.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
-  if (sort === sortOptions[2])
-    tools.sort((a, b) => (recent.indexOf(a.id) >>> 0) - (recent.indexOf(b.id) >>> 0))
-  return tools
-}
-
 export default function App() {
   const offline = useOfflineState()
-  const [{ tool, section, settings }, setRoute] = useState(route)
+  const [{ tool, section, settings, managing }, setRoute] = useState(route)
   const [favorites, setFavorites] = useList('favorites')
   const [recent, setRecent] = useList('recent')
   const [remember, setRemember] = useFlag('remember', true)
@@ -138,8 +127,15 @@ export default function App() {
   const toggleTheme = () => setTheme(dark ? 'light' : 'dark')
   const searching = !!query.trim()
   const showRecent = section.id === 'recent' && !searching
-  const items = filterTools(query, section.id, favorites, recent, showRecent ? sortOptions[0] : sort)
-  const modal = !!tool || settings
+  const showFavorites = section.id === 'favorite' && !searching
+  const items = filterTools(
+    query,
+    section.id,
+    favorites,
+    recent,
+    showRecent || showFavorites ? sortOptions[0] : sort,
+  )
+  const modal = !!tool || settings || managing
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -149,11 +145,14 @@ export default function App() {
   }, [dark])
 
   useEffect(() => {
-    document.title = [tool?.name || (settings ? '偏好设置' : section.label), '轻屿工具箱'].join(' · ')
+    document.title = [
+      tool?.name || (settings ? '偏好设置' : managing ? '管理收藏' : section.label),
+      '轻屿工具箱',
+    ].join(' · ')
     if (tool && remember && recent[0] !== tool.id) {
       setRecent([tool.id, ...recent.filter((id) => id !== tool.id)])
     }
-  }, [tool, section, settings])
+  }, [tool, section, settings, managing])
 
   useEffect(() => {
     const sync = () => {
@@ -201,6 +200,35 @@ export default function App() {
     return () => window.removeEventListener('keydown', keydown)
   }, [modal, drawer])
 
+  function navigateCards(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (
+      !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return
+    const cards = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('.launch')]
+    const index = cards.findIndex((c) => c === e.target)
+    if (index === -1) return
+    e.preventDefault()
+    const columns = getComputedStyle(e.currentTarget).gridTemplateColumns.split(' ').length
+    const next = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      ArrowDown: index + columns,
+      ArrowUp: index - columns,
+      Home: 0,
+      End: cards.length - 1,
+    }[e.key]!
+    if (next < 0) search.current?.focus()
+    else cards[Math.min(next, cards.length - 1)]?.focus()
+  }
+  function share(id: string) {
+    const url = new URL(location.pathname, location.origin)
+    url.hash = '/tool/' + id
+    void copyText(url.href)
+  }
   function select(tab: Section) {
     setQuery('')
     setConfirm(undefined)
@@ -212,7 +240,11 @@ export default function App() {
   function open(id?: string) {
     setDrawer(false)
     setConfirm(undefined)
-    history.pushState({ parent: section.id }, '', id ? '#/tool/' + id : '#/settings')
+    history.pushState(
+      { parent: section.id },
+      '',
+      id === 'manage' ? '#/manage' : id ? '#/tool/' + id : '#/settings',
+    )
     setRoute(route())
   }
   function close() {
@@ -248,7 +280,7 @@ export default function App() {
   }
   const brand = (
     <button className="brand" onClick={() => select('all')}>
-      <img src="/logo.svg" alt="" width="36" height="36" />
+      <img src={import.meta.env.BASE_URL + 'logo.svg'} alt="" width="36" height="36" />
       <span>轻屿工具箱</span>
     </button>
   )
@@ -342,7 +374,7 @@ export default function App() {
           <section className="hero">
             <div className="blueprint" />
             <div className="art">
-              <img src="/toolbox.webp" fetchPriority="high" alt="" />
+              <img src={import.meta.env.BASE_URL + 'toolbox.webp'} fetchPriority="high" alt="" />
             </div>
             <div className="search-section">
               <h1>今天想用什么工具？</h1>
@@ -358,7 +390,14 @@ export default function App() {
                 <input
                   ref={search}
                   aria-label="搜索工具"
-                  placeholder="搜索工具名称或关键词..."
+                  placeholder="搜索工具名称、拼音或关键词..."
+                  maxLength={120}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' && !e.nativeEvent.isComposing && items.length) {
+                      e.preventDefault()
+                      document.querySelector<HTMLButtonElement>('.cards .launch')?.focus()
+                    }
+                  }}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   autoComplete="off"
@@ -389,7 +428,12 @@ export default function App() {
               {searching ? '搜索结果' : section.label} <span>{items.length}</span>
             </h2>
             <div className="view-actions">
-              {showRecent ? (
+              {showFavorites ? (
+                <button className="sort" onClick={() => open('manage')}>
+                  <ListOrdered size={17} />
+                  管理收藏
+                </button>
+              ) : showRecent ? (
                 recent.length > 0 && (
                   <button className="sort clear" onClick={() => remove('recent')}>
                     <Trash2 size={16} />
@@ -433,7 +477,7 @@ export default function App() {
             </div>
           </header>
           {items.length > 0 ? (
-            <div className={'cards ' + view}>
+            <div className={'cards ' + view} onKeyDown={navigateCards}>
               {items.map((item) => (
                 <Launcher
                   key={item.id}
@@ -495,6 +539,14 @@ export default function App() {
                 <h2 id="modal-title">{tool.name}</h2>
                 <p>{tool.desc}</p>
               </div>
+              <button
+                className="icon-btn copy-link"
+                onClick={() => share(tool.id)}
+                aria-label="复制工具链接"
+                title="复制工具链接"
+              >
+                <Link2 size={19} />
+              </button>
               <Favorite tool={tool} active={favorites.includes(tool.id)} toggle={() => toggle(tool.id)} />
             </>
           }
@@ -513,6 +565,7 @@ export default function App() {
           </ToolBoundary>
         </Modal>
       )}
+      {managing && <FavoriteManager favorites={favorites} save={setFavorites} close={close} />}
       {settings && (
         <Modal
           compact

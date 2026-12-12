@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
     allowedHosts: PREVIEW_HOST ? [PREVIEW_HOST] : [],
   }
   return {
+    base: './',
     plugins: [react()],
     server: host,
     preview: host,

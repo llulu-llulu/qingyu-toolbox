@@ -402,3 +402,28 @@ dialog::backdrop {
     display: none;
   }
 }
+.modal-head .copy-link {
+  margin-right: -6px;
+}
+@media (max-width: 520px) {
+  .modal-head .copy-link {
+    margin-right: 0;
+  }
+  .modal-head {
+    gap: 7px;
+  }
+}
+@media (max-width: 355px) {
+  .modal-head:not(:has(.grow#modal-title)) .tool-icon {
+    display: none;
+  }
+}
+.dropzone .paste-tip {
+  font-size: 12px;
+  color: var(--primary);
+}
+@media (pointer: coarse) {
+  .dropzone .paste-tip {
+    display: none;
+  }
+}

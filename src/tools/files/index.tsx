@@ -14,14 +14,25 @@ import {
   X,
 } from 'lucide-react'
 import { download, DropZone } from '../../ui'
-import { parsePages, safeName, sizeLabel, type Layout, type Mode, type Quality } from './model'
+import {
+  originalOrder,
+  type Sheet,
+  parsePages,
+  safeName,
+  sizeLabel,
+  type Layout,
+  type Mode,
+  type Quality,
+} from './model'
 import { runWorker } from './jobs'
+import { Organizer } from './Organizer'
 import { PdfPreview } from './PdfPreview'
 import './files.css'
 
 const actions: Record<Mode, [action: string, name: string]> = {
   'pdf-merge': ['合并并下载', '合并文档'],
   'pdf-split': ['提取并下载', '提取页面'],
+  'pdf-organize': ['整理并下载', '整理文档'],
   'pdf-rotate': ['旋转并下载', '旋转文档'],
   'images-pdf': ['生成并下载', '图片文档'],
   'pdf-images': ['转换并下载', '页面图片'],
@@ -47,6 +58,7 @@ function Picture({ file }: { file: File }) {
 function FileTool({ mode }: { mode: Mode }) {
   const merge = mode === 'pdf-merge'
   const split = mode === 'pdf-split'
+  const organize = mode === 'pdf-organize'
   const rotate = mode === 'pdf-rotate'
   const render = mode === 'pdf-images'
   const pictures = mode === 'images-pdf'
@@ -55,6 +67,7 @@ function FileTool({ mode }: { mode: Mode }) {
   const accept = zip ? undefined : pictures ? 'image/jpeg,image/png,image/webp' : '.pdf,application/pdf'
 
   const [items, setItems] = useState<Item[]>([])
+  const [order, setOrder] = useState<Sheet[]>([])
   const [name, setName] = useState('')
   const [range, setRange] = useState('')
   const [preview, setPreview] = useState(false)
@@ -81,10 +94,11 @@ function FileTool({ mode }: { mode: Mode }) {
   )
 
   const pageCount = !multiple ? items[0]?.count || 0 : 0
-  const { pages, error: rangeError } = parsePages(range, pageCount)
+  const { pages, error: rangeError } = parsePages(range, organize ? 0 : pageCount)
   const files = items.map((item) => item.file)
   const totalSize = files.reduce((sum, file) => sum + file.size, 0)
-  const disabled = items.length < (merge ? 2 : 1) || !!rangeError
+  const disabled =
+    items.length < (merge ? 2 : 1) || !!rangeError || (organize && !order.some((page) => !page.removed))
   const archive = zip || (split && separate) || (render && pages.length > 1)
   const suffix = archive ? '.zip' : render ? '.' + format : '.pdf'
   const [action, defaultName] = actions[mode]
@@ -141,6 +155,7 @@ function FileTool({ mode }: { mode: Mode }) {
       if (!Array.isArray(counts)) return
       const next = input.map((file, i) => ({ file, count: counts[i], id: ++sequence.current }))
       if (!multiple) setRange('')
+      if (organize) setOrder(originalOrder(counts[0]))
       setItems((prev) => (multiple ? [...prev, ...next] : next))
     })
   }
@@ -158,6 +173,7 @@ function FileTool({ mode }: { mode: Mode }) {
     setItems(id === undefined ? [] : items.filter((item) => item.id !== id))
     setRange('')
     setPreview(false)
+    setOrder([])
   }
 
   function process() {
@@ -175,6 +191,9 @@ function FileTool({ mode }: { mode: Mode }) {
           break
         case 'pdf-split':
           output = await run({ op: mode, file, pages, separate })
+          break
+        case 'pdf-organize':
+          output = await run({ op: mode, file, pages: order })
           break
         case 'pdf-rotate':
           output = await run({ op: mode, file, pages, angle })
@@ -294,7 +313,18 @@ function FileTool({ mode }: { mode: Mode }) {
               </div>
             </div>
           )}
-          {!multiple && (
+          {organize && items[0] && (
+            <Organizer
+              file={files[0]}
+              key={items[0].id}
+              order={order}
+              onChange={(next) => {
+                resetResult()
+                setOrder(next)
+              }}
+            />
+          )}
+          {!multiple && !organize && (
             <div className="grid2">
               <label>
                 页码范围
@@ -341,6 +371,7 @@ function FileTool({ mode }: { mode: Mode }) {
             </div>
           )}
           {!multiple &&
+            !organize &&
             (rangeError ? (
               <div role="alert" className="error">
                 {rangeError}
@@ -471,6 +502,7 @@ function FileTool({ mode }: { mode: Mode }) {
 export const tools: Record<string, ComponentType> = {
   'pdf-merge': () => <FileTool mode="pdf-merge" />,
   'pdf-split': () => <FileTool mode="pdf-split" />,
+  'pdf-organize': () => <FileTool mode="pdf-organize" />,
   'pdf-rotate': () => <FileTool mode="pdf-rotate" />,
   'images-pdf': () => <FileTool mode="images-pdf" />,
   'pdf-images': () => <FileTool mode="pdf-images" />,

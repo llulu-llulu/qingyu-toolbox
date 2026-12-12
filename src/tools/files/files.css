@@ -144,3 +144,118 @@
   max-height: 240px;
   box-shadow: 0 3px 14px rgb(0 0 0 / 10%);
 }
+
+.files-organize {
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+.files-organize .files-order-head {
+  gap: 6px;
+}
+.files-order-head .grow {
+  min-width: 94px;
+}
+.files-order-head button {
+  font-size: 13px;
+  padding: 6px 9px;
+  min-height: 34px;
+}
+.files-order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.files-order-list {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.files-order-line {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.files-order-line + .files-order-line,
+.files-order-pages {
+  border-top: 1px solid var(--border);
+}
+.files-order-line[data-selected='true'] {
+  background: var(--tint);
+}
+.files-order-line[data-removed='true'] .files-order-select {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.files-order-line button.ghost {
+  min-width: 32px;
+  padding: 0;
+  min-height: 34px;
+}
+.files-order-line .files-order-select {
+  justify-content: start;
+  font-size: 13px;
+  text-align: left;
+}
+.files-order-select > span:first-child {
+  background: var(--soft);
+  border-radius: 6px;
+  color: var(--muted);
+  min-width: 24px;
+  padding: 2px 3px;
+  text-align: center;
+  font-size: 12px;
+}
+.files-order-select[aria-pressed='true'] > span:first-child {
+  background: var(--primary);
+  color: var(--surface);
+}
+.files-order-select small {
+  color: var(--primary);
+}
+.files-order-line .files-restore {
+  color: var(--primary);
+  padding: 0 8px;
+}
+.files-order-pages {
+  justify-content: space-between;
+}
+.files-order-preview {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.files-order-preview .files-proof {
+  margin: 0;
+}
+.files-order-target {
+  justify-content: center;
+  font-size: 13px;
+}
+.files-order-target input {
+  width: 76px;
+  padding: 6px 9px;
+}
+@container (max-width:615px) {
+  .files-order-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .files-order-head {
+    font-size: 13px;
+  }
+  .files-order-line {
+    padding: 3px 4px;
+  }
+  .files-order-line .files-order-select {
+    gap: 4px;
+  }
+  .files-order-preview .files-paper {
+    height: 166px;
+  }
+  .files-order-preview .files-paper canvas {
+    max-height: 166px;
+  }
+}

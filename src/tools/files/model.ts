@@ -1,8 +1,14 @@
-export type Mode = 'pdf-merge' | 'pdf-split' | 'pdf-rotate' | 'images-pdf' | 'pdf-images' | 'zip'
+export type Mode =
+  'pdf-merge' | 'pdf-split' | 'pdf-rotate' | 'images-pdf' | 'pdf-images' | 'zip' | 'pdf-organize'
 export type Layout = 'auto' | 'portrait' | 'landscape' | 'original'
 export type Quality = 0 | 1 | 6 | 9
+export type Sheet = { index: number; angle: number; removed: boolean }
+export const originalOrder = (count: number): Sheet[] =>
+  Array.from({ length: count }, (_, index) => ({ index, angle: 0, removed: false }))
+
 export type Job =
   | { op: 'inspect' | 'pdf-merge'; files: File[] }
+  | { op: 'pdf-organize'; file: File; pages: Sheet[] }
   | { op: 'pdf-split'; file: File; pages: number[]; separate: boolean }
   | { op: 'pdf-rotate'; file: File; pages: number[]; angle: number }
   | { op: 'images-pdf'; files: File[]; layout: Layout; margin: number }

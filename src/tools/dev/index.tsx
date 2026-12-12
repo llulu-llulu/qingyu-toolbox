@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { ArrowLeftRight, CheckCircle2, Download, FileInput, TriangleAlert } from 'lucide-react'
 import { CopyButton, download, toast } from '../../ui'
-import { base64, csvJson, formatJson, JsonIssue, url } from './codecs'
+import { base64, csvJson, formatJson, url } from './codecs'
+import { useConversion, type Conversion } from './conversion'
 import { RegexTool } from './regex'
 import { Timestamp } from './timestamp'
 import './dev.css'
@@ -10,7 +11,7 @@ type WorkbenchProps = {
   modes: [string, string]
   names: [string, string]
   sample: string
-  convert: (input: string, reverse: boolean) => string
+  convert: Conversion
   hint: (reverse: boolean) => string
   options: (reverse: boolean) => ReactNode
   formatOnly?: boolean
@@ -22,22 +23,12 @@ function Workbench({ modes, names, sample, convert, hint, options, formatOnly }:
   const editor = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [from, to] = reverse ? [names[1], names[0]] : names
-  const result = useMemo(() => {
-    if (!input) return { text: '' }
-    if (input.length > 2_000_000) return { text: '', error: '单次最多处理 200 万字符，请拆分内容' }
-    try {
-      return { text: convert(input, reverse) }
-    } catch (error) {
-      return {
-        text: '',
-        error: error instanceof Error ? error.message : '请检查输入内容',
-        offset: error instanceof JsonIssue ? error.offset : undefined,
-      }
-    }
-  }, [convert, input, reverse])
+  const result = useConversion(convert, input, reverse)
 
   async function load(file?: File) {
     if (!file) return
+    if (typeof convert !== 'function' && file.size > convert.limit * 4)
+      return toast('文件过大，请拆分后再试', 'error')
     if (file.size > 8_000_000) return toast('文件过大，请拆分后再试', 'error')
     try {
       setInput(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()))
@@ -49,6 +40,7 @@ function Workbench({ modes, names, sample, convert, hint, options, formatOnly }:
   function save() {
     if (to === 'CSV') download('\uFEFF' + result.text, 'data.csv', 'text/csv;charset=utf-8')
     else if (to === 'JSON') download(result.text, 'data.json', 'application/json;charset=utf-8')
+    else if (to === 'YAML') download(result.text, 'data.yaml', 'application/yaml;charset=utf-8')
     else download(result.text, 'result.txt', 'text/plain;charset=utf-8')
   }
 
@@ -67,7 +59,8 @@ function Workbench({ modes, names, sample, convert, hint, options, formatOnly }:
 
   function loadSample() {
     try {
-      setInput(reverse && !formatOnly ? convert(sample, false) : sample)
+      if (!reverse || formatOnly) setInput(sample)
+      else setInput(typeof convert === 'function' ? convert(sample, false) : convert.reverseSample)
     } catch {
       setInput(sample)
       setReverse(false)
@@ -100,7 +93,11 @@ function Workbench({ modes, names, sample, convert, hint, options, formatOnly }:
               hidden
               type="file"
               ref={fileInput}
-              accept=".json,.txt,.csv,.tsv,text/*"
+              accept={
+                from === 'YAML'
+                  ? '.yaml,.yml,.txt,application/yaml,text/yaml'
+                  : '.json,.txt,.csv,.tsv,text/*'
+              }
               onChange={(event) => {
                 void load(event.target.files?.[0])
                 event.target.value = ''
@@ -176,7 +173,11 @@ function Workbench({ modes, names, sample, convert, hint, options, formatOnly }:
           />
         </div>
       </div>
-      {result.error ? (
+      {result.pending ? (
+        <p className="muted" role="status">
+          转换中…
+        </p>
+      ) : result.error ? (
         <div className="row error" role="alert">
           <TriangleAlert size={17} />
           <span className="grow">{result.error}</span>
@@ -322,6 +323,33 @@ function CsvJson() {
   )
 }
 
+const yamlConversion = {
+  worker: () => new Worker(new URL('./yaml.worker.ts', import.meta.url), { type: 'module' }),
+  limit: 150_000,
+  reverseSample: JSON.stringify(
+    { project: '海岸', active: true, tags: ['前端', '设计'], version: '1.0' },
+    null,
+    2,
+  ),
+}
+
+function YamlJson() {
+  return (
+    <Workbench
+      modes={['YAML → JSON', 'JSON → YAML']}
+      names={['YAML', 'JSON']}
+      sample={'project: 海岸\nactive: true\ntags:\n  - 前端\n  - 设计\nversion: "1.0"'}
+      convert={yamlConversion}
+      options={() => <span className="muted">YAML 1.2 · 最多 15 万字符</span>}
+      hint={(reverse) =>
+        reverse
+          ? '使用两个空格缩进，保留字符串、数字、布尔值与空值的类型。'
+          : '仅转换单份文档。别名将展开，注释不会写入 JSON。编号等文本请加引号。'
+      }
+    />
+  )
+}
+
 export const tools: Record<string, ComponentType> = {
   json: Json,
   regex: RegexTool,
@@ -329,4 +357,5 @@ export const tools: Record<string, ComponentType> = {
   url: Url,
   timestamp: Timestamp,
   'csv-json': CsvJson,
+  'yaml-json': YamlJson,
 }

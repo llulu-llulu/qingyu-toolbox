@@ -1,0 +1,149 @@
+.world-clock {
+  container-type: inline-size;
+}
+.world-picker {
+  display: grid;
+  gap: 12px;
+}
+.world-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-height: 152px;
+  overflow: auto;
+}
+.tool-body .world-cities button {
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.world-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.world-controls label {
+  flex: 1 1 150px;
+}
+.world-controls > .muted {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  align-self: end;
+  padding: 8px 0;
+}
+.world-controls input {
+  min-width: 0;
+}
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+.world-card {
+  padding: 14px 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+}
+.world-card.world-base {
+  background: color-mix(in srgb, var(--tint) 50%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.world-card h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.world-card .row {
+  gap: 8px;
+  row-gap: 1px;
+}
+.tool-body .world-card button.ghost {
+  padding: 6px;
+  min-height: 30px;
+}
+.tool-body .world-card button:hover {
+  color: var(--danger);
+}
+.world-card time {
+  font-size: 32px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+.world-card time small {
+  font-size: 21px;
+  color: var(--muted);
+  font-weight: 440;
+}
+.world-shift {
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--tint);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.world-track {
+  margin: 13px 4px;
+  position: relative;
+  background: linear-gradient(
+    to right,
+    #6477c5,
+    #8798df 20%,
+    #edb652 32%,
+    #e2a231 50%,
+    #edb652 68%,
+    #8798df 80%,
+    #6477c5
+  );
+  height: 4px;
+  border-radius: 10px;
+}
+.world-track i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: var(--primary);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+@container (width < 500px) {
+  .world-controls {
+    gap: 9px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .world-controls label:first-child {
+    grid-column: 1 / -1;
+  }
+  .world-controls > .muted {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+  .world-controls button {
+    justify-self: start;
+  }
+  .tool-body .world-controls input {
+    padding-inline: 6px;
+  }
+  .world-card {
+    padding: 12px;
+  }
+}
+@container (width < 350px) {
+  .world-clock > .row:first-child > .grow {
+    flex-basis: 100%;
+  }
+  .world-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .world-card time {
+    flex-basis: 100%;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { CheckCircle2, Copy, Info, TriangleAlert, UploadCloud } from 'lucide-react'
 
 type ToastType = 'success' | 'info' | 'error'
@@ -74,14 +74,44 @@ export function CopyButton({ text }: { text: string }) {
   )
 }
 
+// Subscribe only while an image picker is on screen. The browser delivers the
+// pasted files directly, so we never request permission to read the clipboard.
+export function useImagePaste(enabled: boolean, multiple: boolean, onFiles: (files: File[]) => void) {
+  const receive = useEffectEvent((event: ClipboardEvent) => {
+    if (event.defaultPrevented || !event.clipboardData) return
+    if (event.target instanceof Element && event.target.closest('input,textarea,[contenteditable=true]'))
+      return
+    const images = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith('image/'))
+    if (!images.length) return
+    event.preventDefault()
+    if (!multiple && images.length > 1) toast('此工具一次处理一张图片，已选取第一张', 'info')
+    onFiles(multiple ? images : images.slice(0, 1))
+  })
+  useEffect(() => {
+    if (!enabled) return
+    const paste = (event: ClipboardEvent) => receive(event)
+    window.addEventListener('paste', paste)
+    return () => window.removeEventListener('paste', paste)
+  }, [enabled])
+}
+
 type DropProps = {
+  pasteImages?: boolean
   onFiles: (files: File[]) => void
   accept?: string
   title?: string
   hint?: string
   multiple?: boolean
 }
-export function DropZone({ onFiles, accept, multiple = false, title, hint }: DropProps) {
+export function DropZone({
+  onFiles,
+  accept,
+  multiple = false,
+  title,
+  hint,
+  pasteImages = accept?.startsWith('image/') ?? false,
+}: DropProps) {
+  useImagePaste(pasteImages, multiple, onFiles)
   const [drag, setDrag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   function receive(list: FileList | null) {
@@ -122,6 +152,11 @@ export function DropZone({ onFiles, accept, multiple = false, title, hint }: Dro
         </span>
         <strong>{title ?? '点击选择文件，或拖放到这里'}</strong>
         {hint && <small className="muted">{hint}</small>}
+        {pasteImages && (
+          <small className="paste-tip">
+            也可以按 {/mac|iPhone|iPad/i.test(navigator.platform) ? '⌘ V' : 'Ctrl + V'} 粘贴截图
+          </small>
+        )}
       </button>
     </div>
   )

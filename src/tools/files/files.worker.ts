@@ -133,6 +133,23 @@ async function run(job: Job): Promise<Blob | number[]> {
       }
       return save(output)
     }
+    case 'pdf-organize': {
+      const pages = job.pages.filter((page) => !page.removed)
+      if (!pages.length) throw new InputError('至少需要保留一页')
+      const source = await load(job.file)
+      const output = await PDFDocument.create()
+      reply({ kind: 'progress', message: '正在整理 ' + pages.length + ' 页' })
+      const copied = await output.copyPages(
+        source,
+        pages.map((page) => page.index),
+      )
+      copied.forEach((page, position) => {
+        const turned = pages[position].angle
+        if (turned) page.setRotation(degrees((page.getRotation().angle + turned + 360) % 360))
+        output.addPage(page)
+      })
+      return save(output)
+    }
     case 'pdf-rotate': {
       const source = await load(job.file)
       for (const index of job.pages) {

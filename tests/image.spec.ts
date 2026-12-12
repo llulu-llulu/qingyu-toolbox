@@ -112,3 +112,39 @@ test('图片和 Base64 双向无损，拒绝伪造内容', async ({ page }) => {
   const { data } = await exported(page)
   expect(data.toString('base64')).toBe(raw.split(',')[1])
 })
+
+test('初次与追加粘贴截图均可处理，输入框内粘贴不会触发加图', async ({ page }) => {
+  await page.goto('/#/tool/image-convert')
+  await expect(page.locator('.dropzone')).toBeVisible()
+  async function paste(name: string, editing = false) {
+    return page.evaluate(
+      async ({ name, editing }) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 4
+        canvas.height = 6
+        const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!)))
+        const data = new DataTransfer()
+        data.items.add(new File([blob], name, { type: 'image/png' }))
+        const target = editing ? document.querySelector('input')! : document.body
+        return target.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData: data, cancelable: true, bubbles: true }),
+        )
+      },
+      { name, editing },
+    )
+  }
+  expect(await paste('ignore.png', true)).toBe(true)
+  await expect(page.locator('.dropzone')).toBeVisible()
+  expect(await paste('screen1.png')).toBe(false)
+  await expect(page.getByRole('button', { name: '添加图片' })).toBeVisible()
+  expect(await paste('screen2.png')).toBe(false)
+  const { data } = await exported(page, /下载全部 ZIP/)
+  // Batch output always prefixes each input with its sequence so duplicate names remain distinct.
+  const entries = unzipSync(data)
+  expect(Object.keys(entries)).toEqual(['1-screen1.png', '2-screen2.png'])
+  for (const bytes of Object.values(entries)) {
+    const png = Buffer.from(bytes)
+    expect(png.toString('ascii', 1, 4)).toBe('PNG')
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([4, 6])
+  }
+})
